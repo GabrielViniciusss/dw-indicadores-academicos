@@ -90,7 +90,7 @@ figcaption{font-size:8.6pt;color:var(--muted);margin-top:1.5mm;text-align:center
   <div><b>6</b>Gráficos</div>
   <div><b>7</b>Validação, reprodução e limites</div>
 </div>
-<div class="box"><p><strong>Como este relatório foi produzido.</strong> O SQL da seção 5 é copiado de <code>sql/05_consultas.sql</code> no momento de gerar o PDF. As figuras da seção 6 são capturadas do painel interativo do projeto, e um script (<code>dashboards/validar.py</code>) confere, linha a linha, que o painel devolve os mesmos resultados das 16 consultas. Os números citados no texto foram medidos no MySQL 8 sobre a carga atual.</p></div>
+<div class="box"><p><strong>Como este relatório foi produzido.</strong> O SQL da seção 5 é copiado de <code>sql/05_consultas.sql</code> no momento de gerar o PDF. As figuras da seção 6 são capturadas do painel interativo do projeto. Um script (<code>dashboards/validar.py</code>) recalcula as 16 consultas num SQLite em memória, a partir dos CSVs do DW, e confere linha a linha que o painel devolve os mesmos resultados. Os números citados no texto foram medidos no MySQL 8 sobre a carga atual.</p></div>
 </section>
 
 <!-- ============================== 1 ============================== -->
@@ -109,7 +109,7 @@ figcaption{font-size:8.6pt;color:var(--muted);margin-top:1.5mm;text-align:center
 <p>A inspiração foram os observatórios de dados indicados na disciplina. Do painel público <em>Indicadores Graduação</em> da UFPB (Metabase) veio o modelo de fato de vínculo discente com filtros conformados. Do <em>Relatório Analítico sobre Controle de Evasão e Retenção</em> da UFRPE vieram as fórmulas de evasão e de sucesso e a ideia de mostrar ingressantes, concluintes e desvinculados no mesmo gráfico. Com essas referências, adotamos um critério para consulta boa: ela tem denominador (é taxa, não contagem bruta), usa a população certa como base, declara a aditividade do que soma e escolhe o gráfico pela forma do dado.</p>
 
 <h3>1.3 Perguntas de negócio</h3>
-<p>As 16 perguntas abaixo orientaram o esquema: cada coluna que acrescentamos aos diagramas originais existe porque alguma delas precisava. C1 a C12 estão em ordem de prioridade para a gestão. C13 a C16 foram acrescentadas nesta etapa para cobrir a matriz curricular, os indicadores institucionais e a medição da evasão.</p>
+<p>As 16 perguntas abaixo orientaram o esquema: cada coluna adicionada aos diagramas originais existe para responder a pelo menos uma delas. C1 a C12 estão em ordem de prioridade para a gestão. C13 a C16 foram acrescentadas nesta etapa para cobrir a matriz curricular, os indicadores institucionais e a medição da evasão.</p>
 <table>
 <thead><tr><th style="width:9%">#</th><th>Pergunta</th><th style="width:22%">Quem usa</th><th style="width:15%">Fato</th></tr></thead>
 <tbody>
@@ -117,7 +117,7 @@ figcaption{font-size:8.6pt;color:var(--muted);margin-top:1.5mm;text-align:center
 <tr><td>C2</td><td>Em cada turma de ingresso, qual a proporção de alunos que concluíram, continuam ativos ou evadiram?</td><td>Coordenação: retenção</td><td>Dimensão aluno</td></tr>
 <tr><td>C3</td><td>A reprovação de beneficiários da assistência estudantil difere da dos não beneficiários ao longo dos semestres?</td><td>Assistência estudantil</td><td>Matrícula</td></tr>
 <tr><td>C4</td><td>Como varia a reprovação por nota e por falta conforme os semestres desde o ingresso?</td><td>Coordenação: acolhimento</td><td>Matrícula</td></tr>
-<tr><td>C5</td><td>Quais disciplinas têm mais alunos que reprovaram duas ou mais vezes nelas?</td><td>Coordenação: gargalos</td><td>Matrícula</td></tr>
+<tr><td>C5</td><td>Quais disciplinas têm a maior proporção de alunos que reprovaram duas ou mais vezes nelas?</td><td>Coordenação: gargalos</td><td>Matrícula</td></tr>
 <tr><td>C6</td><td>Como evolui a aprovação das disciplinas críticas de um semestre para outro?</td><td>Coordenação e departamentos</td><td>Agregada</td></tr>
 <tr><td>C7</td><td>Como as matrículas das disciplinas críticas se dividem entre as cinco situações finais?</td><td>Coordenação e departamentos</td><td>Agregada</td></tr>
 <tr><td>C8</td><td>Em cada turma de ingresso, como reprovação e evasão variam por tipo de cota e faixa econômica?</td><td>Pró-reitoria: equidade</td><td>Matrícula</td></tr>
@@ -436,7 +436,7 @@ figcaption{font-size:8.6pt;color:var(--muted);margin-top:1.5mm;text-align:center
 <pre class="sql" data-sql="11"></pre></div>
 
 <div class="q"><div class="qhead"><span class="id">C12</span><h3>Resultados por turma e docente</h3></div>
-<p>Junta a fato agregada à ponte <code>vw_turma_professor</code>. Uma oferta com dois docentes aparece uma vez para cada um, com a contagem integral da turma: a consulta compara ofertas, não soma docentes. A nota média sai das somas aditivas.</p>
+<p>Junta a fato agregada à ponte <code>vw_turma_professor</code>. Uma oferta com dois docentes aparece uma vez para cada um, com a contagem integral da turma. Por isso as linhas da C12 não devem ser somadas: a mesma turma seria contada uma vez por docente. A consulta compara ofertas; para totais, use a fato agregada ou o <code>peso</code> da ponte (1/n). A nota média sai das somas aditivas.</p>
 <pre class="sql" data-sql="12"></pre></div>
 
 <div class="q"><div class="qhead"><span class="id">C13</span><h3>Atraso em relação à matriz curricular</h3></div>
@@ -448,19 +448,19 @@ figcaption{font-size:8.6pt;color:var(--muted);margin-top:1.5mm;text-align:center
 <pre class="sql" data-sql="14"></pre></div>
 
 <div class="q"><div class="qhead"><span class="id">C15</span><h3>TAP, TCA e TDA por turma de ingresso (INEP)</h3></div>
-<p>Usa o snapshot. <code>fluxo</code> soma, por coorte e ano, os ativos <strong>apenas no último semestre do ano</strong> (estoque semi-aditivo) e todas as conclusões e evasões do ano (fluxos). <code>serie</code> cruza cada coorte com todos os anos desde o ingresso, para que anos sem saída também apareçam, e acumula os fluxos com <code>SUM() OVER (ORDER BY ano)</code>. As três taxas dividem pelos ingressantes da turma e somam 100% em todo ano, o que um teste confere.</p>
+<p>Usa o snapshot. <code>fluxo</code> soma, por coorte e ano, os ativos <strong>apenas no último semestre do ano</strong> (estoque semi-aditivo) e todas as conclusões e evasões do ano (fluxos). <code>serie</code> cruza cada coorte com todos os anos desde o ingresso, para que anos sem saída também apareçam, e acumula os fluxos com <code>SUM() OVER (ORDER BY ano)</code>. As três taxas dividem pelos ingressantes da turma e somam 100% em todo ano antes do arredondamento, o que um teste confere sobre as contagens. Com uma casa decimal, algumas linhas exibem 99,9% ou 100,1%.</p>
 <pre class="sql" data-sql="15"></pre></div>
 
 <div class="q"><div class="qhead"><span class="id">C16</span><h3>Evasão anual: fórmula do Lobo × coorte</h3></div>
 <p>A fórmula do Instituto Lobo estima a evasão anual só com contagens agregadas: EV(n) = 1 − (M(n) − I(n)) / (M(n−1) − C(n−1)), onde M são as matrículas, I os ingressantes e C os concluintes do ano. As instituições a usam porque nem sempre conseguem acompanhar cada aluno. Nós conseguimos, então dá para comparar a fórmula com a evasão real dos veteranos (os que já estavam no curso antes do ano). A CTE <code>ano_curso</code> conta, por curso e ano, as matrículas como faz o Censo do INEP (cursando ou formado no ano; quem se desvinculou não entra), os ingressantes, os concluintes e os veteranos. <code>LAG()</code> traz o denominador do ano anterior. A consulta externa calcula a fórmula, a coorte e a diferença.</p>
-<p>Desenvolvendo a fórmula com essa contagem, o denominador M(n−1) − C(n−1) é exatamente o número de veteranos do ano n, e o numerador soma os veteranos que evadiram mais os calouros que entraram e evadiram no mesmo ano, que não estão no denominador. Por isso a diferença em relação à coorte é exatamente <code>evadidos_calouros / base_veteranos</code>. O painel calcula a fórmula por essa forma simplificada e o SQL pela forma literal; o <code>validar.py</code> confere que as duas coincidem nas 21 linhas. A definição de M importa: se ela incluísse quem evadiu no próprio ano, a fórmula passaria a medir a evasão do ano anterior.</p>
+<p>Desenvolvendo a fórmula com essa contagem, o denominador M(n−1) − C(n−1) é exatamente o número de veteranos do ano n, e o numerador soma os veteranos que evadiram mais os calouros que entraram e evadiram no mesmo ano, que não estão no denominador. Por isso a diferença em relação à coorte é exatamente <code>evadidos_calouros / base_veteranos</code>. O painel calcula a fórmula por essa forma simplificada e o SQL pela forma literal; o <code>validar.py</code> confere, em SQLite, que as duas coincidem nas 21 linhas. A definição de M importa: se ela incluísse quem evadiu no próprio ano, a fórmula passaria a medir a evasão do ano anterior.</p>
 <pre class="sql" data-sql="16"></pre></div>
 </section>
 
 <!-- ============================== 6 ============================== -->
 <section>
 <h2><span class="num">6</span>Gráficos</h2>
-<p>Os gráficos foram gerados pelo <strong>painel interativo</strong> do projeto (<code>dashboards/painel_academico_interativo.html</code>, um arquivo HTML que funciona sem internet), que recalcula as 16 consultas no navegador a partir das mesmas tabelas. O script <code>dashboards/validar.py</code> executa o SQL da seção 5 e confere que o painel devolve as mesmas linhas, com tolerância de arredondamento de 0,051. As figuras mostram o recorte padrão (todos os cursos e todos os semestres) na versão resumida que o painel usa para impressão. O painel também tem filtros por curso, semestre, coorte e disciplina, e cada consulta pode ser vista como tabela ou exportada em CSV. O repositório traz também um importador que cria as 16 consultas e os painéis no Metabase, e a equipe montou uma versão das consultas C1 a C12 no Looker Studio.</p>
+<p>Os gráficos foram gerados pelo <strong>painel interativo</strong> do projeto (<code>dashboards/painel_academico_interativo.html</code>, um arquivo HTML que funciona sem internet), que recalcula as 16 consultas no navegador a partir das mesmas tabelas. O script <code>dashboards/validar.py</code> roda o SQL da seção 5 num SQLite em memória, carregado com os CSVs do DW, e confere que o painel devolve as mesmas linhas, com tolerância de arredondamento de 0,051. Essa conferência é independente da execução das consultas no MySQL 8, descrita na seção 7. As figuras mostram o recorte padrão (todos os cursos e todos os semestres) na versão resumida que o painel usa para impressão. O painel também tem filtros por curso, semestre, coorte e disciplina, e cada consulta pode ser vista como tabela ou exportada em CSV. O repositório traz também um importador que cria as 16 consultas e os painéis no Metabase, e a equipe montou uma versão das consultas C1 a C12 no Looker Studio.</p>
 <figure><img src="figuras/painel.png" alt="Visão geral do painel interativo"><figcaption>Figura 0. Painel interativo: filtros globais, cinco páginas temáticas e indicadores-resumo do recorte.</figcaption></figure>
 <div class="box warn"><p><strong>Como ler os resultados.</strong> Os dados são sintéticos. Alguns efeitos foram programados no gerador de propósito: disciplinas com dificuldades diferentes, primeiros períodos mais difíceis, notas mais altas em 2020 e 2021 e uma pequena vantagem de habilidade nas faixas de renda mais altas. A cota e a bolsa são sorteadas sem efeito sobre o desempenho. Um padrão nos gráficos é, portanto, a demonstração de que a consulta detecta o que foi simulado, e não uma descoberta sobre a UFPE.</p></div>
 
@@ -506,8 +506,8 @@ figcaption{font-size:8.6pt;color:var(--muted);margin-top:1.5mm;text-align:center
 
 <div class="q"><div class="keep"><div class="qhead"><span class="id">C9</span><h3>Dispersão: média de faltas × reprovação</h3></div>
 <p class="meta">Por que: são duas medidas numéricas da mesma oferta, e a dispersão mostra a relação e os pontos atípicos ao mesmo tempo.</p>
-<figure><img src="figuras/C9.png" alt="C9"><figcaption>Figura 9. Uma bolinha por oferta e curso (2.140 ofertas).</figcaption></figure></div>
-<p>A correlação entre média de faltas e taxa de reprovação nas 2.139 ofertas com faltas registradas é de 0,71. Ofertas acima da nuvem (muita reprovação com pouca falta) apontam problema de aprendizagem, e não de frequência.</p></div>
+<figure><img src="figuras/C9.png" alt="C9"><figcaption>Figura 9. Uma bolinha por combinação de oferta e curso: 2.140 pontos, de 848 ofertas (uma oferta pode ter alunos de mais de um curso).</figcaption></figure></div>
+<p>A correlação entre média de faltas e taxa de reprovação nas 2.139 combinações com faltas registradas é de 0,71. Pontos acima da nuvem (muita reprovação com pouca falta) indicam turmas em que a frequência não explica a reprovação e que merecem investigação. O gráfico aponta onde olhar, mas não mostra sozinho o motivo da reprovação.</p></div>
 
 <div class="q"><div class="keep"><div class="qhead"><span class="id">C10</span><h3>Barras divergentes em pontos percentuais</h3></div>
 <p class="meta">Por que: o zero é o histórico da própria disciplina, então a direção e o tamanho do desvio são a informação. Comparar com a própria disciplina evita punir quem leciona disciplinas difíceis.</p>
@@ -522,7 +522,7 @@ figcaption{font-size:8.6pt;color:var(--muted);margin-top:1.5mm;text-align:center
 <div class="q"><div class="keep"><div class="qhead"><span class="id">C12</span><h3>Tabela comparativa</h3></div>
 <p class="meta">Por que: taxa, nota e número de matrículas têm escalas diferentes e todos importam. Uma tabela é mais honesta do que forçar três unidades num mesmo eixo. Na tela, o painel oferece também barras de aprovação por oferta.</p>
 <figure><img src="figuras/C12.png" alt="C12"><figcaption>Figura 12. Ofertas de Álgebra Linear por semestre, turma e docente.</figcaption></figure></div>
-<p>A turma B de 2025.2 aparece duas vezes, uma para cada docente, com os mesmos números: a ponte mostra a oferta para cada professor sem multiplicar matrículas nos totais. Nos dados sintéticos, o professor não influencia o resultado.</p></div>
+<p>A turma B de 2025.2 aparece duas vezes, uma para cada docente, com os mesmos números. Por isso não se somam as matrículas da tabela: as 22 da turma B virariam 44. A tabela serve para comparar ofertas; totais vêm da fato agregada. Nos dados sintéticos, o professor não influencia o resultado.</p></div>
 
 <div class="q"><div class="keep"><div class="qhead"><span class="id">C13</span><h3>Mapa de calor: período na matriz × semestre</h3></div>
 <p class="meta">Por que: os dois eixos são ordinais e a pergunta é onde o atraso se concentra. A cor permite ver 160 células de uma vez, e o número dá o valor exato.</p>
@@ -542,14 +542,14 @@ figcaption{font-size:8.6pt;color:var(--muted);margin-top:1.5mm;text-align:center
 <p>A série começa em 2022 (2023 na EC) porque os anos anteriores dependeriam de coortes truncadas. A TSG não é aditiva entre cursos: cada curso tem um prazo e, portanto, um ano-base diferente no denominador. A taxa da instituição se calcula somando concluintes e ingressantes previstos, nunca tirando a média das taxas.</p></div>
 
 <div class="q"><div class="keep"><div class="qhead"><span class="id">C15</span><h3>Barras empilhadas em 100% por ano</h3></div>
-<p class="meta">Por que: TAP, TCA e TDA são exclusivas e somam 100% em todo ano. A barra de 100% mostra a composição e a sua evolução sem sugerir que o total mudou. Cada barra é o fim de um ano da mesma turma.</p>
+<p class="meta">Por que: TAP, TCA e TDA são exclusivas e somam 100% em todo ano (antes do arredondamento: com uma casa decimal, 6 das 216 linhas exibem 99,9% ou 100,1%). A barra de 100% mostra a composição e a sua evolução sem sugerir que o total mudou. Cada barra é o fim de um ano da mesma turma.</p>
 <figure class="tall"><img src="figuras/C15.png" alt="C15"><figcaption>Figura 15. Turma de ingresso 2018.1: permanência (TAP), conclusão acumulada (TCA) e desistência acumulada (TDA) no fim de cada ano.</figcaption></figure></div>
 <p>Na turma 2018.1, a desistência aparece logo no primeiro ano (22% a 26%), a conclusão só começa perto do prazo previsto, e a permanência vai a zero quando a turma fecha. A trajetória termina com 72,2% de conclusão no SI, 40,0% no CC e 36,8% na EC. É a mesma informação da C2, agora reconstituída ano a ano, o que só o snapshot do vínculo permite.</p></div>
 
 <div class="q"><div class="keep"><div class="qhead"><span class="id">C16</span><h3>Duas linhas com a diferença sombreada</h3></div>
 <p class="meta">Por que: a pergunta é o quanto uma medida se afasta da outra. As duas linhas no mesmo eixo, com a faixa entre elas sombreada e o valor da diferença anotado, mostram a diferença diretamente, que é o achado. O eixo vai até 30% para que uma diferença de poucos pontos não se perca numa escala até 100%.</p>
 <figure><img src="figuras/C16.png" alt="C16"><figcaption>Figura 16. Evasão anual pela fórmula do Instituto Lobo e pela coorte, somando os três cursos.</figcaption></figure></div>
-<p>A fórmula superestima a evasão em todos os anos de 2019 a 2025: em média 5,8 pontos, com mínimo de 4,1 (2019) e máximo de 7,8 (2022). Em 2022, por exemplo, ela indica 24,7%, enquanto 16,9% dos veteranos evadiram de fato. A diferença não é ruído: é sempre igual aos calouros que entraram e evadiram no mesmo ano divididos pelos veteranos, e o teste de validação confirma que o denominador da fórmula coincide com a base real de veteranos. Como a evasão no primeiro ano é a mais alta (C4, C15), a fórmula atribui aos veteranos uma evasão que, na verdade, é dos calouros. Só é possível medir esse erro porque o DW guarda a trajetória de cada aluno; um observatório que tem apenas os totais anuais não consegue fazer essa conta.</p></div>
+<p>A fórmula superestima a evasão em todos os anos de 2019 a 2025: em média 5,8 pontos, com mínimo de 4,1 (2019) e máximo de 7,8 (2022). Em 2022, por exemplo, ela indica 24,7%, enquanto 16,9% dos veteranos evadiram de fato. A diferença não é ruído: é sempre igual aos calouros que entraram e evadiram no mesmo ano divididos pelos veteranos, e o teste de validação confirma que o denominador da fórmula coincide com a base real de veteranos. Como a desistência se concentra no primeiro ano (na turma 2018.1, a C15 mostra 22% a 26% fora do curso já no fim do primeiro ano), a fórmula atribui aos veteranos uma evasão que, na verdade, é dos calouros. Só é possível medir esse erro porque o DW guarda a trajetória de cada aluno; um observatório que tem apenas os totais anuais não consegue fazer essa conta.</p></div>
 </section>
 
 <!-- ============================== 7 ============================== -->
@@ -558,7 +558,8 @@ figcaption{font-size:8.6pt;color:var(--muted);margin-top:1.5mm;text-align:center
 <h3>7.1 Validação</h3>
 <ul>
   <li><strong>20 testes de consistência</strong> em <code>sql/06_validacao.sql</code>, todos com zero erros. Entre eles: as duas estrelas têm as mesmas matrículas, notas e faltas; as situações e as faixas de nota fecham com os totais; a nota é coerente com a situação; não há matrícula antes do ingresso nem depois da saída; os pesos da ponte somam 1; o snapshot coincide com <code>dim_aluno</code>; TAP + TCA + TDA = 100% em cada turma e ano; e o denominador da fórmula do Lobo, calculado pelo snapshot, coincide com os veteranos em risco calculados de <code>dim_aluno</code>. Os dois últimos testes foram confirmados com quebras propositais: alterar uma única linha do snapshot gera um erro.</li>
-  <li><strong>Painel contra SQL:</strong> <code>dashboards/validar.py</code> executa as 16 consultas e compara com o painel linha a linha, além de testar filtros combinados e o recorte vazio.</li>
+  <li><strong>Consultas no MySQL 8:</strong> as 16 consultas rodam sem erro no MySQL 8 sobre a carga atual, e os números citados no texto foram medidos lá.</li>
+  <li><strong>Painel contra SQL (em SQLite):</strong> <code>dashboards/validar.py</code> carrega os CSVs num SQLite em memória, roda as 16 consultas (adaptando a divisão, que no SQLite é inteira) e compara com o painel linha a linha, além de testar filtros combinados e o recorte vazio. Ele confere o cálculo do painel, não a execução no MySQL.</li>
 </ul>
 <h3>7.2 Como reproduzir</h3>
 <pre class="sql">./scripts/carregar.sh -uroot -p                  # gera os dados, cria o banco, deriva agregada e snapshot, roda os 20 testes
