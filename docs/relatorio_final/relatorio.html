@@ -105,7 +105,7 @@ figcaption{font-size:8.6pt;color:var(--muted);margin-top:1.5mm;text-align:center
 </ul>
 
 <h3>1.2 Propósito analítico</h3>
-<p>O DW serve à coordenação de curso e à pró-reitoria de graduação. Ele mostra <strong>onde</strong> os alunos reprovam (disciplinas, turmas, momentos da trajetória), <strong>quem</strong> fica pelo caminho (coortes, grupos de ingresso e renda) e <strong>como o curso se sai</strong> nos indicadores pelos quais a instituição é avaliada externamente: os indicadores de trajetória do INEP (TAP, TCA e TDA) e a Taxa de Sucesso na Graduação, usada pelo TCU e na matriz orçamentária.</p>
+<p>O DW serve à coordenação de curso e à pró-reitoria de graduação. Ele mostra <strong>onde</strong> os alunos reprovam (disciplinas, turmas, momentos da trajetória), <strong>quem</strong> fica pelo caminho (coortes, grupos de ingresso e renda) e <strong>como o curso se sai</strong> nos indicadores pelos quais a instituição é avaliada externamente: os indicadores de trajetória do INEP (Instituto Nacional de Estudos e Pesquisas Educacionais Anísio Teixeira), que são a Taxa de Permanência (TAP), a Taxa de Conclusão Acumulada (TCA) e a Taxa de Desistência Acumulada (TDA), e a Taxa de Sucesso na Graduação (TSG), usada pelo TCU (Tribunal de Contas da União) e na matriz orçamentária.</p>
 <p>A inspiração foram os observatórios de dados indicados na disciplina. Do painel público <em>Indicadores Graduação</em> da UFPB (Metabase) veio o modelo de fato de vínculo discente com filtros conformados. Do <em>Relatório Analítico sobre Controle de Evasão e Retenção</em> da UFRPE vieram as fórmulas de evasão e de sucesso e a ideia de mostrar ingressantes, concluintes e desvinculados no mesmo gráfico. Com essas referências, adotamos um critério para consulta boa: ela tem denominador (é taxa, não contagem bruta), usa a população certa como base, declara a aditividade do que soma e escolhe o gráfico pela forma do dado.</p>
 
 <h3>1.3 Perguntas de negócio</h3>
@@ -305,9 +305,9 @@ figcaption{font-size:8.6pt;color:var(--muted);margin-top:1.5mm;text-align:center
 <tr><td><code>numero_matricula</code></td><td>Chave natural, única (M000001…).</td><td>Tipo 0</td></tr>
 <tr><td><code>id_turma_aluno</code></td><td>Coorte de ingresso.</td><td>Tipo 0</td></tr>
 <tr><td><code>nome</code></td><td>Pseudônimo (“Aluno 00001”).</td><td>Tipo 1</td></tr>
-<tr><td><code>forma_ingresso</code></td><td>SISU 1.301, Transferência 73, Reintegração 47, Portador de diploma 23.</td><td>Tipo 0</td></tr>
-<tr><td><code>tipo_cota</code></td><td>Ampla concorrência 678, Escola pública 234, Escola pública e renda 256, Escola pública, renda e PPI 103, Pessoa com deficiência 30. <strong>Nulo em 143 alunos.</strong></td><td>Tipo 0</td></tr>
-<tr><td><code>faixa_economica</code></td><td>Até 1,5 SM 464, 1,5 a 3 SM 426, 3 a 5 SM 302, Acima de 5 SM 252. Registrada no ingresso.</td><td>Tipo 0</td></tr>
+<tr><td><code>forma_ingresso</code></td><td>SISU (Sistema de Seleção Unificada) 1.301, Transferência 73, Reintegração 47, Portador de diploma 23.</td><td>Tipo 0</td></tr>
+<tr><td><code>tipo_cota</code></td><td>Ampla concorrência 678, Escola pública 234, Escola pública e renda 256, Escola pública, renda e PPI (pretos, pardos e indígenas) 103, Pessoa com deficiência 30. <strong>Nulo em 143 alunos.</strong></td><td>Tipo 0</td></tr>
+<tr><td><code>faixa_economica</code></td><td>Renda familiar em salários mínimos (SM): até 1,5 SM 464, 1,5 a 3 SM 426, 3 a 5 SM 302, acima de 5 SM 252. Registrada no ingresso.</td><td>Tipo 0</td></tr>
 <tr><td><code>versao_curriculo</code></td><td>2018 (1.179 alunos, ingresso até 2023) ou 2024 (265, ingresso a partir de 2024).</td><td>Tipo 1</td></tr>
 <tr><td><code>situacao_vinculo</code></td><td>ATIVO 412, CONCLUIDO 372, EVADIDO 660, ao fim da base.</td><td>Tipo 1</td></tr>
 <tr><td><code>id_data_saida</code></td><td>Semestre da conclusão ou da evasão. <strong>Nulo exatamente nos 412 ativos.</strong></td><td>Tipo 1</td></tr>
